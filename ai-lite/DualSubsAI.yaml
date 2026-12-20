@@ -1,6 +1,6 @@
-# Modified from DualSubs/Universal v1.8.4 by VirgilClyne (Apache-2.0). Apple AI Translate only.
-name: 🍿 DualSubs AI Lite · TV+ & Fitness+ 0.4.1
-description: 非官方测试版，英文在上、简体中文在下。字幕会发送到选择的模型服务，可能产生费用。请停用重复的字幕插件。
+# Modified from DualSubs/Universal v1.8.4 by VirgilClyne (Apache-2.0). Apple AI TV+ playback compatibility.
+name: 🍿 DualSubs AI Lite · TV+ & Fitness+ 0.4.2
+description: TV+ 恢复本地版播放规则，选择翻译字幕使用 AI；官方合成为实验功能。Fitness+ 不变。字幕发至所选服务，可能产生费用。不要同时启用旧版。
 compat_arguments:
   AIProvider: DeepSeek
   DeepSeekModel: deepseek-flash
@@ -36,28 +36,35 @@ scriptings:
 - http_response:
     name: 🍿️ DualSubs.TV+.M3U8.Master.response
     match: ^https?:\/\/(play|play-edge|hls)\.itunes\.apple\.com\/WebObjects\/(MZPlay|MZPlayLocal)\.woa\/hls\/subscription\/playlist\.m3u8
-    script_url: https://raw.githubusercontent.com/w526433357/Universal/3e0fa299afc0d75b628ed0d15213c7b7b10b8572/ai/Manifest.js
+    script_url: https://raw.githubusercontent.com/w526433357/Universal/c64c8d55fc167d756a341b712a3838489f4708e3/ai-lite/TVManifest.js
     env:
-      _compat.$argument: Types="Translate"&Languages[0]="EN"&Languages[1]="ZH"&Position="Forward"&Vendor="Google"&ShowOnly="false"&Storage="Argument"&LogLevel="WARN"
+      _compat.$argument: Types="Official,Translate"&Languages[0]="EN"&Languages[1]="ZH"&Position="Forward"&Vendor="Google"&ShowOnly="false"&Storage="Argument"&LogLevel="WARN"
     body_required: true
 - http_response:
     name: 🍿️ DualSubs.TV+.M3U8.Subtitles.response
     match: ^https?:\/\/(play|play-edge|hls)\.itunes\.apple\.com\/WebObjects\/(MZPlay|MZPlayLocal)\.woa\/hls\/subscription\/stream\/playlist\.m3u8\?(.*)subtype=
-    script_url: https://raw.githubusercontent.com/w526433357/Universal/3e0fa299afc0d75b628ed0d15213c7b7b10b8572/ai/Manifest.js
+    script_url: https://raw.githubusercontent.com/w526433357/Universal/c64c8d55fc167d756a341b712a3838489f4708e3/ai-lite/TVManifest.js
     env:
-      _compat.$argument: Types="Translate"&Languages[0]="EN"&Languages[1]="ZH"&Position="Forward"&Vendor="Google"&ShowOnly="false"&Storage="Argument"&LogLevel="WARN"
+      _compat.$argument: Types="Official,Translate"&Languages[0]="EN"&Languages[1]="ZH"&Position="Forward"&Vendor="Google"&ShowOnly="false"&Storage="Argument"&LogLevel="WARN"
     body_required: true
 - http_response:
     name: 🍿️ DualSubs.TV+.M3U8.Subtitles.response
     match: ^https?:\/\/vod-(.+)-(aoc|svod)\.tv\.apple\.com\/itunes-assets\/(.+)\/([0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12})\/(.+)_subtitles_V\d\.m3u8\?(.*)subtype=
-    script_url: https://raw.githubusercontent.com/w526433357/Universal/3e0fa299afc0d75b628ed0d15213c7b7b10b8572/ai/Manifest.js
+    script_url: https://raw.githubusercontent.com/w526433357/Universal/c64c8d55fc167d756a341b712a3838489f4708e3/ai-lite/TVManifest.js
     env:
-      _compat.$argument: Types="Translate"&Languages[0]="EN"&Languages[1]="ZH"&Position="Forward"&Vendor="Google"&ShowOnly="false"&Storage="Argument"&LogLevel="WARN"
+      _compat.$argument: Types="Official,Translate"&Languages[0]="EN"&Languages[1]="ZH"&Position="Forward"&Vendor="Google"&ShowOnly="false"&Storage="Argument"&LogLevel="WARN"
+    body_required: true
+- http_response:
+    name: 🍿️ DualSubs.TV+.Composite.Subtitles.response
+    match: ^https?:\/\/vod-(.+)-(aoc|svod)\.tv\.apple\.com\/itunes-assets\/(.+)\/([0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12})\/(.+)\.webvtt\?(.*)subtype=(Official|External)
+    script_url: https://raw.githubusercontent.com/w526433357/Universal/c64c8d55fc167d756a341b712a3838489f4708e3/ai-lite/TVComposite.js
+    env:
+      _compat.$argument: Types="Official,Translate"&Languages[0]="EN"&Languages[1]="ZH"&Position="Forward"&Vendor="Google"&ShowOnly="false"&Storage="Argument"&LogLevel="WARN"
     body_required: true
 - http_response:
     name: 🍿️ DualSubs.TV+.Translate.Subtitles.response
     match: ^https?:\/\/vod-(.+)-(aoc|svod)\.tv\.apple\.com\/itunes-assets\/(.+)\/([0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12})\/(.+)\.webvtt\?(.*)subtype=Translate
-    script_url: https://raw.githubusercontent.com/w526433357/Universal/e63defd7f747f401db8383550fbb79e63b41678f/ai-lite/Translate.js
+    script_url: https://raw.githubusercontent.com/w526433357/Universal/c64c8d55fc167d756a341b712a3838489f4708e3/ai-lite/TVTranslate.js
     timeout: 100
     env:
       _compat.$argument: AIProvider="{{{AIProvider}}}"&DeepSeekModel="{{{DeepSeekModel}}}"&DeepSeekKey="{{{DeepSeekKey}}}"&CustomBase="{{{CustomBase}}}"&CustomModel="{{{CustomModel}}}"&CustomKey="{{{CustomKey}}}"&TVBatch="{{{TVBatch}}}"&TVConcurrency="{{{TVConcurrency}}}"&TVTimeout="{{{TVTimeout}}}"
@@ -86,9 +93,7 @@ scriptings:
     timeout: 20
 mitm:
   hostnames:
-  - play.itunes.apple.com
-  - play-edge.itunes.apple.com
-  - hls.itunes.apple.com
-  - hls-svod.itunes.apple.com
-  - vod-*-aoc.tv.apple.com
-  - vod-*-svod.tv.apple.com
+    includes:
+    - hls.itunes.apple.com
+    - hls-svod.itunes.apple.com
+    - vod-*.tv.apple.com
