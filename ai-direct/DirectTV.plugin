@@ -1,0 +1,29 @@
+#!name = DualSubs AI Direct 0.5.0 · TV+ (Loon)
+#!desc = 关闭 TVKit 与其他字幕插件，手选英文字幕。非官方测试版，英文在上、简体中文在下。字幕会发送到选择的模型服务，可能产生费用。请停用重复的字幕插件。
+#!author = VirgilClyne[https://github.com/VirgilClyne]
+#!homepage = https://github.com/w526433357/Universal/tree/ai-v0.4/ai-lite
+#!icon = https://github.com/DualSubs/Universal/raw/main/src/assets/icon_rounded.png
+#!tag = 🍿️ DualSubs
+#!system = iOS,iPadOS,macOS,tvOS
+#!date = 2026-12-20
+#!version = 0.5.0
+#!system_version = 15
+
+[Argument]
+AIProvider = select,"DeepSeek","Custom",tag=渠道 DeepSeek 或 Custom
+DeepSeekModel = input,"deepseek-flash",tag=官方模型
+DeepSeekKey = input,"",tag=官方 Key 不含 Bearer
+CustomBase = input,"",tag=自定义 HTTPS 基址
+CustomModel = input,"",tag=自定义模型
+CustomKey = input,"",tag=自定义 Key 不含 Bearer
+TVBatch = input,"24",tag=TV+ 每批条数 12–48
+TVConcurrency = input,"4",tag=TV+ 并发数 1–6
+TVTimeout = input,"24",tag=TV+ 大文件总等待秒数 10–90
+
+[Script]
+http-response ^https:\/\/vod-[\w-]+-(?:aoc|svod)\.tv\.apple\.com\/itunes-assets\/[^?]*_en(?:[-_](?:US|GB|AU|SDH|CC))*_subtitles_V\d+(?:-\d*)?\.webvtt(?:\?|$) requires-body=1, timeout=100, script-path=DirectTV.js, tag=DSAI.Direct.TV, argument=[{AIProvider},{DeepSeekModel},{DeepSeekKey},{CustomBase},{CustomModel},{CustomKey},{TVBatch},{TVConcurrency},{TVTimeout}]
+
+[MITM]
+hostname = vod-*.tv.apple.com
+
+# Modified from DualSubs/Universal 1.8.4 by VirgilClyne (Apache-2.0).
