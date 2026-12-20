@@ -1,0 +1,94 @@
+# Modified from DualSubs/Universal v1.8.4 by VirgilClyne (Apache-2.0). Apple AI Translate only.
+name: 🍿 DualSubs AI Lite · TV+ & Fitness+ 0.4.1
+description: 非官方测试版，英文在上、简体中文在下。字幕会发送到选择的模型服务，可能产生费用。请停用重复的字幕插件。
+compat_arguments:
+  AIProvider: DeepSeek
+  DeepSeekModel: deepseek-flash
+  DeepSeekKey: ''
+  CustomBase: ''
+  CustomModel: ''
+  CustomKey: ''
+  TVBatch: '24'
+  TVConcurrency: '4'
+  TVTimeout: '24'
+compat_arguments_desc: 'AIProvider: DeepSeek 或 Custom
+
+  DeepSeekModel: 官方模型 ID
+
+  DeepSeekKey: 官方密钥，不含 Bearer
+
+  CustomBase: 兼容 OpenAI 的 HTTPS 地址，根域名自动补 /v1
+
+  CustomModel: 自定义模型 ID
+
+  CustomKey: 自定义密钥，不含 Bearer
+
+  TVBatch: TV+ 每批 12–48 条，默认 24
+
+  TVConcurrency: TV+ 并发 1–6，默认 4
+
+  TVTimeout: TV+ 总等待 10–90 秒，默认 24'
+author: VirgilClyne[https://github.com/VirgilClyne]
+homepage: https://github.com/w526433357/Universal/tree/ai-v0.4/ai-lite
+icon: https://github.com/DualSubs/Universal/raw/main/src/assets/icon_rounded.png
+dns: {}
+scriptings:
+- http_response:
+    name: 🍿️ DualSubs.TV+.M3U8.Master.response
+    match: ^https?:\/\/(play|play-edge|hls)\.itunes\.apple\.com\/WebObjects\/(MZPlay|MZPlayLocal)\.woa\/hls\/subscription\/playlist\.m3u8
+    script_url: https://raw.githubusercontent.com/w526433357/Universal/3e0fa299afc0d75b628ed0d15213c7b7b10b8572/ai/Manifest.js
+    env:
+      _compat.$argument: Types="Translate"&Languages[0]="EN"&Languages[1]="ZH"&Position="Forward"&Vendor="Google"&ShowOnly="false"&Storage="Argument"&LogLevel="WARN"
+    body_required: true
+- http_response:
+    name: 🍿️ DualSubs.TV+.M3U8.Subtitles.response
+    match: ^https?:\/\/(play|play-edge|hls)\.itunes\.apple\.com\/WebObjects\/(MZPlay|MZPlayLocal)\.woa\/hls\/subscription\/stream\/playlist\.m3u8\?(.*)subtype=
+    script_url: https://raw.githubusercontent.com/w526433357/Universal/3e0fa299afc0d75b628ed0d15213c7b7b10b8572/ai/Manifest.js
+    env:
+      _compat.$argument: Types="Translate"&Languages[0]="EN"&Languages[1]="ZH"&Position="Forward"&Vendor="Google"&ShowOnly="false"&Storage="Argument"&LogLevel="WARN"
+    body_required: true
+- http_response:
+    name: 🍿️ DualSubs.TV+.M3U8.Subtitles.response
+    match: ^https?:\/\/vod-(.+)-(aoc|svod)\.tv\.apple\.com\/itunes-assets\/(.+)\/([0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12})\/(.+)_subtitles_V\d\.m3u8\?(.*)subtype=
+    script_url: https://raw.githubusercontent.com/w526433357/Universal/3e0fa299afc0d75b628ed0d15213c7b7b10b8572/ai/Manifest.js
+    env:
+      _compat.$argument: Types="Translate"&Languages[0]="EN"&Languages[1]="ZH"&Position="Forward"&Vendor="Google"&ShowOnly="false"&Storage="Argument"&LogLevel="WARN"
+    body_required: true
+- http_response:
+    name: 🍿️ DualSubs.TV+.Translate.Subtitles.response
+    match: ^https?:\/\/vod-(.+)-(aoc|svod)\.tv\.apple\.com\/itunes-assets\/(.+)\/([0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12})\/(.+)\.webvtt\?(.*)subtype=Translate
+    script_url: https://raw.githubusercontent.com/w526433357/Universal/e63defd7f747f401db8383550fbb79e63b41678f/ai-lite/Translate.js
+    timeout: 100
+    env:
+      _compat.$argument: AIProvider="{{{AIProvider}}}"&DeepSeekModel="{{{DeepSeekModel}}}"&DeepSeekKey="{{{DeepSeekKey}}}"&CustomBase="{{{CustomBase}}}"&CustomModel="{{{CustomModel}}}"&CustomKey="{{{CustomKey}}}"&TVBatch="{{{TVBatch}}}"&TVConcurrency="{{{TVConcurrency}}}"&TVTimeout="{{{TVTimeout}}}"
+    body_required: true
+- http_response:
+    name: 🍿️ DualSubs.Fitness.M3U8.Master.response
+    match: ^https?:\/\/(play|play-edge|hls)\.itunes\.apple\.com\/WebObjects\/(MZPlay|MZPlayLocal)\.woa\/hls\/workout\/playlist\.m3u8
+    script_url: https://raw.githubusercontent.com/w526433357/Universal/3e0fa299afc0d75b628ed0d15213c7b7b10b8572/ai/Manifest.js
+    env:
+      _compat.$argument: Types="Translate"&Languages[0]="EN"&Languages[1]="ZH"&Position="Forward"&Vendor="Google"&ShowOnly="false"&Storage="Argument"&LogLevel="WARN"
+    body_required: true
+- http_response:
+    name: 🍿️ DualSubs.Fitness.M3U8.Subtitles.response
+    match: ^https?:\/\/(hls|hls-svod)\.itunes\.apple\.com\/itunes-assets\/(.+)\/([0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12})\/(.+)_subtitles_V\d\.m3u8
+    script_url: https://raw.githubusercontent.com/w526433357/Universal/3e0fa299afc0d75b628ed0d15213c7b7b10b8572/ai/Manifest.js
+    env:
+      _compat.$argument: Types="Translate"&Languages[0]="EN"&Languages[1]="ZH"&Position="Forward"&Vendor="Google"&ShowOnly="false"&Storage="Argument"&LogLevel="WARN"
+    body_required: true
+- http_response:
+    name: 🍿️ DualSubs.Fitness.Translate.Subtitles.response
+    match: ^https?:\/\/(hls|hls-svod)\.itunes\.apple\.com\/itunes-assets\/(.+)\/([0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12})\/(.+)\.webvtt\?(.*)subtype=Translate
+    script_url: https://raw.githubusercontent.com/w526433357/Universal/e63defd7f747f401db8383550fbb79e63b41678f/ai-lite/Translate.js
+    env:
+      _compat.$argument: AIProvider="{{{AIProvider}}}"&DeepSeekModel="{{{DeepSeekModel}}}"&DeepSeekKey="{{{DeepSeekKey}}}"&CustomBase="{{{CustomBase}}}"&CustomModel="{{{CustomModel}}}"&CustomKey="{{{CustomKey}}}"
+    body_required: true
+    timeout: 20
+mitm:
+  hostnames:
+  - play.itunes.apple.com
+  - play-edge.itunes.apple.com
+  - hls.itunes.apple.com
+  - hls-svod.itunes.apple.com
+  - vod-*-aoc.tv.apple.com
+  - vod-*-svod.tv.apple.com
