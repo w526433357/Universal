@@ -21,7 +21,7 @@ TVConcurrency = input,"4",tag=TV+ 并发数 1–6
 TVTimeout = input,"24",tag=TV+ 大文件总等待秒数 10–90
 
 [Script]
-http-response ^https:\/\/vod-[\w-]+-(?:aoc|svod)\.tv\.apple\.com\/itunes-assets\/[^?]*_en(?:[-_](?:US|GB|AU|SDH|CC))*_subtitles_V\d+(?:-\d*)?\.webvtt(?:\?|$) requires-body=1, timeout=100, script-path=DirectTV.js, tag=DSAI.Direct.TV, argument=[{AIProvider},{DeepSeekModel},{DeepSeekKey},{CustomBase},{CustomModel},{CustomKey},{TVBatch},{TVConcurrency},{TVTimeout}]
+http-response ^https:\/\/vod-[\w-]+-(?:aoc|svod)\.tv\.apple\.com\/itunes-assets\/[^?]*_en(?:[-_](?:US|GB|AU|SDH|CC))*_subtitles_V\d+(?:-\d*)?\.webvtt(?:\?|$) requires-body=1, timeout=100, script-path=https://raw.githubusercontent.com/w526433357/Universal/ai-v0.4/ai-direct/DirectTV.js, tag=DSAI.Direct.TV, argument=[{AIProvider},{DeepSeekModel},{DeepSeekKey},{CustomBase},{CustomModel},{CustomKey},{TVBatch},{TVConcurrency},{TVTimeout}]
 
 [MITM]
 hostname = vod-*.tv.apple.com
