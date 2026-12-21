@@ -1,7 +1,7 @@
 # DualSubs Universal AI | version: 0.4.3
 # Based on DualSubs Universal 1.8.4, modified for optional AI on TV+ and Fitness+.
 name: "🍿️ DualSubs: Universal AI"
-description: "流媒体双语字幕。TV+ 和 Fitness+ 可选 AI 翻译。启用后字幕会发送至所选服务，可能产生费用。"
+description: "v0.4.3：TV+ 和 Fitness+ 支持 AI 双语字幕。使用 TV+ 需配合 iRingo TV 插件。"
 compat_arguments:
   Types: "Official,Translate"
   Languages[0]: "EN"

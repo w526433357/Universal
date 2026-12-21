@@ -1,5 +1,5 @@
 #!name = 🍿️ DualSubs: Universal AI
-#!desc = 流媒体双语字幕。TV+ 和 Fitness+ 可选 AI 翻译。启用后字幕会发送至所选服务，可能产生费用。
+#!desc = v0.4.3：TV+ 和 Fitness+ 支持 AI 双语字幕。使用 TV+ 需配合 iRingo TV 插件。
 #!openUrl = https://dualsubs.github.io/preferences/
 #!author = VirgilClyne[https://github.com/VirgilClyne]
 #!homepage = https://github.com/w526433357/Universal
