@@ -1,25 +1,58 @@
-# 🍿️ DualSubs: 🔣 Universal
+# 🍿 DualSubs Universal AI
 
-## 本地设置
+在 [DualSubs Universal](https://github.com/DualSubs/Universal) 的基础上，为 **Apple TV+ 和 Apple Fitness+** 增加可选的 AI 双语字幕。保留原版的官方字幕合成、Google / Microsoft 翻译、其他平台规则和设置面板。默认英文在上、简体中文在下。
 
-设置入口为 `https://dualsubs.github.io/preferences/`，插件参数 `Storage` 默认使用 `PersistentStore`，优先读取面板或 BoxJS 保存的配置；已安装模块若保留了旧的 `Argument` 值，需手动切换。
+## 安装与更新
 
-`template/boxjs.panels.json` 与 `template/boxjs.panels.dev.json` 分别保存 [BoxJS 正式](https://github.com/DualSubs/BoxJs/blob/main/DualSubs.BoxJs.json)和[开发](https://github.com/DualSubs/BoxJs/blob/main/DualSubs.BoxJs.beta.json)面板名称、说明等内容元数据；字段统一由 `arguments-builder.full.config.ts` 定义，`arguments-builder.PreferencePanes.config.ts` 选择。构建使用 `ArgumentsBuilder.buildBoxJsSettings(scope)` 逐面板生成 JSON，Rollup 生成配置响应脚本，模板逐文件映射；表单、导航与存储 API 由同版 PreferencePanes 提供。
+复制对应的订阅地址，在客户端添加远程插件或模块。**以后直接更新订阅，无需换链接。**
 
-首页 JSON 和真实图标由 `DualSubs.github.io/preferences` 维护，站点原样部署 PreferencePanes `v1.3.1` 的 `home.html`；各平台模板只提供配置 JSON（或配置响应脚本）与同版读写 `api.js`，不 Mock 前端资源。DualSubs 不提供额外 CSS 或 Bridge，使用内置默认功能。开发部署同时上传各面板 JSON 与配置响应脚本到 Gist。
+**Loon · 远程插件**
 
-主页提供 Universal、YouTube、Netflix、Spotify、Composite、Translate、External、翻译器 API 和外部源 API 独立入口。Universal 只提供自身及共享字幕、API 配置；YouTube、Netflix、Spotify 的配置 JSON 与 `/api/<模块名>` Mock 由各自仓库的模块模板和构建维护，安装对应模块后入口才可用。外部源 API 是开发配置中的面板；正式配置中该入口不可用。所有设置保留 BoxJS 原存储路径。两个 API 面板共享 `@DualSubs.API.Settings`，重置仅删除各自的配置子树。
+```text
+https://raw.githubusercontent.com/w526433357/Universal/main/ai/UniversalAI.plugin
+```
 
-开发设置包含外挂字幕选项；其来源在 External 面板选择，字幕文件地址在外部源 API 面板填写。合成脚本读取 External 设置后再合并 Composite，保持已有合成器配置优先级。
+**Egern · 远程模块**
 
-在网站仓库运行 `pnpm settings:preview` 可预览开发设置；`SETTINGS_CHANNEL=formal` 切换正式设置。
+```text
+https://raw.githubusercontent.com/w526433357/Universal/main/ai/UniversalAI.yaml
+```
 
-## 构建
+从本地版、Lite 或其他测试版迁移时，先停用旧版，再添加上面的订阅。不要同时启用官方 Universal 和本插件。原有本地文件不会自动切换到远程订阅。
 
-`arguments-builder.full.config.ts` 是字段定义来源；`release`、`dev` 和 `PreferencePanes` 配置分别选择模块参数和网页字段，保留原有渠道差异。`npm run check:args` 检查参数类型，`npm run dts` 调用公共库的业务类型生成器。
+请先确认客户端已开启脚本、重写和 HTTPS 解密（MITM），并已信任相应证书。Apple TV+ 如果已能正常播放并显示翻译字幕，保留现有的 iRingo TV 配置即可。
 
-使用 Node 24，安装依赖后运行 `node node_modules/puppeteer/install.mjs` 安装转换 Egern 所需的 Chrome。`npm run build` 和 `npm run dev` 均先清空 `dist`，生成模块及当前渠道的设置，再用 Rollup 生成独立脚本。开发脚本使用 `.dev.bundle.js`；转换失败或缺少 Egern 文件时构建停止。正式构建后运行 `npm test`，开发构建后运行 `SETTINGS_CHANNEL=dev npm test`，测试不会生成另一渠道产物。
+## 开启 AI 翻译
 
-CI 的 build／dev 共用 `.github/actions/node-build/action.yml`。开发部署通过一次 Gist PATCH 更新全部脚本、配置及订阅；正式发布由版本 tag 触发，发布说明读取 `CHANGELOG.md`。
+AI 默认关闭。在 Loon 插件设置或 Egern 模块参数中打开 **启用 AI 翻译**（`AIEnabled`），然后选择服务：
 
-公共库已支持 `Languages[0]` 等索引字段，生成合法的 `Languages` 数组类型；配置生成或 Egern 转换失败会返回非零退出码。
+| 服务 | 需要填写 |
+| --- | --- |
+| DeepSeek | 填写 `DeepSeekKey`，模型默认 `deepseek-flash`，可在 `DeepSeekModel` 修改。 |
+| 自定义 | 将 `AIProvider` 设为 `Custom`，填写 API 地址 `CustomBase`、模型 `CustomModel` 和密钥 `CustomKey`。支持兼容 OpenAI Chat Completions 的 HTTPS 接口，地址示例：`https://example.com/v1`。 |
+
+播放时如果有多个双语选项，选择 **翻译字幕（Translate）**。**官方字幕（Official）** 合成已有字幕，不调用 AI。关闭 AI 后，翻译字幕使用 `Vendor` 指定的 Google 或 Microsoft。
+
+开启 AI 后，需要翻译的字幕文本会发送给所选服务，可能产生费用。请只在客户端填写 API Key，分享配置或日志前先删除密钥。
+
+## 常用设置
+
+| 设置 | 默认值 | 说明 |
+| --- | --- | --- |
+| `Languages[0]` / `Languages[1]` | `EN` / `ZH` | 原文语言 / 译文语言 |
+| `Position` | `Forward` | 原文在上；`Reverse` 为译文在上 |
+| `ShowOnly` | `false` | 开启后仅显示译文 |
+| `Storage` | `Argument` | 默认使用插件参数；`PersistentStore` 优先使用[原版设置面板](https://dualsubs.github.io/preferences/)中的通用设置 |
+| `TVBatch` / `TVConcurrency` | `24` / `4` | TV+ 每批字幕条数 / 并发请求数 |
+| `TVTimeout` / `FitnessTimeout` | `24` / `0` | 翻译超时（秒），Fitness+ 的 `0` 表示自动 |
+| `LogLevel` | `WARN` | 日常使用建议保留默认值 |
+
+TV+ 首次翻译整集需要时间。已完成的批次可从本地缓存复用；如果长剧后段只有原文，可能是翻译超时，可适当调高 `TVTimeout`。
+
+## 发布方式
+
+Loon 和 Egern 均先在本地测试，通过后才更新 `main/ai` 和本文档。文件名不带版本号，版本信息写在插件、模块和脚本头部。两个订阅入口引用同一批已验证的脚本和面板，避免更新时混用新旧资源。
+
+## 来源与许可
+
+本项目是非官方增强版，基于 [VirgilClyne 及 DualSubs 贡献者的 Universal](https://github.com/DualSubs/Universal/releases/tag/v1.8.4)，沿用 [Apache-2.0](LICENSE) 许可。设置面板使用 [PreferencePanes](https://github.com/NSNanoCat/PreferencePanes)。[原版构建与设置说明](https://github.com/w526433357/Universal/blob/c30268c8c1b52ba2aa41907a7b6cb6dffbc36aca/README.md)。
