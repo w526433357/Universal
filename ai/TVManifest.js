@@ -1,4 +1,4 @@
-// DualSubs Universal AI 0.4.3 — local adapter, modified from Universal 1.8.4
+// DualSubs Universal AI 0.4.4 — local adapter, modified from Universal 1.8.4
 (function(){
 const rawArg=typeof $argument==='undefined'?{}:$argument;
 function parse(x){
@@ -35,7 +35,14 @@ if(source?.URL&&dest?.URL){
  const clean=a=>{const u=a.split('?')[0];return u.includes('/itunes-assets/')?u.slice(u.indexOf('/itunes-assets/')):source.URL.split('?')[0].split('/').slice(3,-1).join('/').replace(/^itunes-assets/,'/itunes-assets')+'/'+u};
  const own=[...new Set(p.filter(x=>x?.URI&&/\.webvtt(?:\?|$)/i.test(x.URI)&&!/empty|blank|default/.test(x.URI)).map(x=>x.URI))];
  try{const z=await C(new Map(),{target:[dest]},'target',0,y),other=[...new Set(z.get(dest.URL)||[])];let bound=0;
- if(other.length===own.length&&other.length&&other.length<=120){own.forEach((u,k)=>{if(/^https:\/\/vod-[\w-]+-(?:aoc|svod)\.tv\.apple\.com\/itunes-assets\//i.test(other[k])&&clean(u)!==clean(other[k])){if($persistentStore.write(JSON.stringify({at:Date.now(),url:other[k]}),'DSAI04.off.'+clean(u))!==false)bound++}})}
+ if(other.length===own.length&&other.length&&other.length<=120){
+  const now=Date.now(),ttl=7200000,maxEntries=240;
+  let idx={};try{const rawIdx=JSON.parse($persistentStore.read('DSAI04.off.idx')||'{}');if(rawIdx&&typeof rawIdx==='object'&&!Array.isArray(rawIdx))idx=rawIdx}catch(_){}
+  for(const k of Object.keys(idx))if(!idx[k]||now-(idx[k].at||0)>=ttl)delete idx[k];
+  own.forEach((u,k)=>{if(/^https:\/\/vod-[\w-]+-(?:aoc|svod)\.tv\.apple\.com\/itunes-assets\//i.test(other[k])&&clean(u)!==clean(other[k])){idx[clean(u)]={at:now,url:other[k]};bound++}});
+  const keys=Object.keys(idx);if(keys.length>maxEntries){keys.sort((a,b)=>(idx[a].at||0)-(idx[b].at||0)).slice(0,keys.length-maxEntries).forEach(k=>delete idx[k])}
+  if(bound&&$persistentStore.write(JSON.stringify(idx),'DSAI04.off.idx')===false)bound=0;
+ }
  originalLog('[DSAI] official en='+own.length+' zh='+other.length+' paired='+bound);
  if(bound&&bound===own.length)break;
  }catch(_){originalLog('[DSAI] official pairing failed')}
