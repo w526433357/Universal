@@ -1,4 +1,4 @@
-// DualSubs Universal AI 0.4.3 | PreferencePanes API
+// DualSubs Universal AI 0.4.4 | PreferencePanes API
 (function () {
     'use strict';
 

@@ -1,4 +1,4 @@
-// DualSubs Universal AI 0.4.3 — local adapter, modified from Universal 1.8.4
+// DualSubs Universal AI 0.4.4 — local adapter, modified from Universal 1.8.4
 (function(){
 const rawArg=typeof $argument==='undefined'?{}:$argument;
 function parse(x){
